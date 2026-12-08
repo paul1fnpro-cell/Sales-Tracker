@@ -1,6 +1,6 @@
 from PyQt5.QtWidgets import (
     QMainWindow, QWidget, QTabWidget,
-    QVBoxLayout, QLabel
+    QVBoxLayout, QHBoxLayout, QLabel, QPushButton
 )
 from products_tab import ProductsTab
 from sales_tab import SalesTab
@@ -20,8 +20,15 @@ class MainWindow(QMainWindow):
         layout = QVBoxLayout()
         central_widget.setLayout(layout)
 
+        # верхняя панель с приветствием и кнопкой выхода
+        top_layout = QHBoxLayout()
         self.label = QLabel(f"Добро пожаловать, {self.user[1]}! Роль: {self.user[3]}")
-        layout.addWidget(self.label)
+        self.btn_logout = QPushButton("Выйти")
+        self.btn_logout.clicked.connect(self.logout)
+        top_layout.addWidget(self.label)
+        top_layout.addStretch()
+        top_layout.addWidget(self.btn_logout)
+        layout.addLayout(top_layout)
 
         self.tabs = QTabWidget()
         layout.addWidget(self.tabs)
@@ -39,3 +46,9 @@ class MainWindow(QMainWindow):
 
     def load_user_tabs(self):
         self.tabs.addTab(SalesTab(self.user), "Мои продажи")
+
+    def logout(self):
+        from login import LoginWindow
+        self.login_window = LoginWindow()
+        self.login_window.show()
+        self.close()
