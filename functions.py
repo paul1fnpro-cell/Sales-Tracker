@@ -1,7 +1,5 @@
 import database
 
-#  ТОВАРЫ 
-
 def get_all_products():
     conn = database.connect()
     cursor = conn.cursor()
@@ -56,25 +54,19 @@ def delete_product(product_id):
     conn.close()
     print(f"товар {product_id} удалён")
 
-
-#  ПРОДАЖИ 
-
 def add_sale(product_id, user_id, quantity, sale_date):
     conn = database.connect()
     cursor = conn.cursor()
 
-    # берём цену товара
     cursor.execute("select price from products where id = %s", (product_id,))
     product = cursor.fetchone()
     total_price = product[0] * quantity
 
-    # записываем продажу
     cursor.execute(
         "insert into sales (product_id, user_id, quantity, total_price, sale_date) values (%s, %s, %s, %s, %s)",
         (product_id, user_id, quantity, total_price, sale_date)
     )
 
-    # уменьшаем остаток товара на складе
     cursor.execute(
         "update products set stock = stock - %s where id = %s",
         (quantity, product_id)
@@ -119,9 +111,6 @@ def get_user_sales(user_id):
     conn.close()
     return sales
 
-
-#  ПОЛЬЗОВАТЕЛИ 
-
 def get_all_users():
     conn = database.connect()
     cursor = conn.cursor()
@@ -159,9 +148,6 @@ def delete_user(user_id):
     cursor.close()
     conn.close()
     print(f"пользователь {user_id} удалён")
-
-
-#  ОТЧЁТЫ 
 
 def get_top_products():
     conn = database.connect()
@@ -215,17 +201,17 @@ def delete_sale(sale_id):
     cursor = conn.cursor()
 
     try:
-        # сначала берём данные продажи чтобы вернуть остаток
+       
         cursor.execute("select product_id, quantity from sales where id = %s", (sale_id,))
         sale = cursor.fetchone()
 
         if sale:
-            # возвращаем остаток товара
+            
             cursor.execute(
                 "update products set stock = stock + %s where id = %s",
                 (sale[1], sale[0])
             )
-            # удаляем продажу
+
             cursor.execute("delete from sales where id = %s", (sale_id,))
             conn.commit()
             print(f"продажа {sale_id} удалена")
@@ -235,3 +221,17 @@ def delete_sale(sale_id):
     finally:
         cursor.close()
         conn.close()
+
+def update_user_role(user_id, new_role):
+    conn = database.connect()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "update users set role = %s where id = %s",
+        (new_role, user_id)
+    )
+
+    conn.commit()
+    cursor.close()
+    conn.close()
+    print(f"роль пользователя {user_id} изменена на {new_role}")
