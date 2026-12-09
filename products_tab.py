@@ -1,9 +1,10 @@
 from PyQt5.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout,
     QPushButton, QTableWidget, QTableWidgetItem,
-    QDialog, QLabel, QLineEdit, QMessageBox
+    QDialog, QLabel, QLineEdit, QMessageBox, QHeaderView
 )
 import functions
+
 
 class ProductsTab(QWidget):
     def __init__(self):
@@ -11,6 +12,13 @@ class ProductsTab(QWidget):
 
         layout = QVBoxLayout()
         self.setLayout(layout)
+
+        search_layout = QHBoxLayout()
+        self.input_search = QLineEdit()
+        self.input_search.setPlaceholderText("Поиск товара...")
+        self.input_search.textChanged.connect(self.search_products)
+        search_layout.addWidget(self.input_search)
+        layout.addLayout(search_layout)
 
         btn_layout = QHBoxLayout()
         self.btn_add = QPushButton("Добавить товар")
@@ -25,25 +33,40 @@ class ProductsTab(QWidget):
         btn_layout.addWidget(self.btn_edit)
         btn_layout.addWidget(self.btn_delete)
         layout.addLayout(btn_layout)
-
+        
         self.table = QTableWidget()
         self.table.setColumnCount(4)
         self.table.setHorizontalHeaderLabels(["ID", "Название", "Цена", "Остаток"])
         self.table.setEditTriggers(QTableWidget.NoEditTriggers)
         self.table.setSelectionBehavior(QTableWidget.SelectRows)
+
+        header = self.table.horizontalHeader()
+        header.setSectionResizeMode(0, QHeaderView.ResizeToContents)
+        header.setSectionResizeMode(1, QHeaderView.Stretch)
+        header.setSectionResizeMode(2, QHeaderView.ResizeToContents)
+        header.setSectionResizeMode(3, QHeaderView.ResizeToContents)
+
         layout.addWidget(self.table)
 
+        self.all_products = []
         self.load_products()
 
     def load_products(self):
-        products = functions.get_all_products()
-        self.table.setRowCount(len(products))
+        self.all_products = functions.get_all_products()
+        self.show_products(self.all_products)
 
+    def show_products(self, products):
+        self.table.setRowCount(len(products))
         for row, product in enumerate(products):
             self.table.setItem(row, 0, QTableWidgetItem(str(product[0])))
             self.table.setItem(row, 1, QTableWidgetItem(str(product[1])))
             self.table.setItem(row, 2, QTableWidgetItem(str(product[2])))
             self.table.setItem(row, 3, QTableWidgetItem(str(product[3])))
+
+    def search_products(self):
+        text = self.input_search.text().lower()
+        filtered = list(filter(lambda p: text in str(p[1]).lower(), self.all_products))
+        self.show_products(filtered)
 
     def add_product(self):
         dialog = ProductDialog()
@@ -109,7 +132,7 @@ class ProductsTab(QWidget):
             functions.delete_product(product_id)
             self.load_products()
             QMessageBox.information(self, "Успех", "Товар удалён!")
-        except Exception as e:
+        except Exception:
             QMessageBox.warning(self, "Ошибка", "Нельзя удалить товар у которого есть продажи!")
 
 
